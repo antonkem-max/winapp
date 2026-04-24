@@ -1,0 +1,41 @@
+name: Build clean_wb_kiz.exe
+
+# Собирается на любом push в ветку (автоматически при загрузке),
+# а также вручную через «Run workflow» на странице Actions.
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'clean_wb_kiz.py'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pyinstaller openpyxl
+
+      - name: Build one-file .exe with PyInstaller
+        run: |
+          pyinstaller --onefile --windowed --clean --noconfirm --name clean_wb_kiz clean_wb_kiz.py
+
+      - name: Upload clean_wb_kiz.exe as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: clean_wb_kiz-exe
+          path: dist/clean_wb_kiz.exe
+          if-no-files-found: error
+          retention-days: 90
